@@ -1,5 +1,5 @@
-import { Check, Circle, Gauge, Lightbulb, MousePointer2, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { CATALOG } from '../circuit/catalog';
+import { Check, Circle, Gauge, Lightbulb, MousePointer2, RotateCcw, RotateCw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { CATALOG, normalizeRotation } from '../circuit/catalog';
 import type { CircuitComponent, ComponentKind, SolveResult, Wire } from '../circuit/types';
 
 interface InspectorProps {
@@ -10,6 +10,8 @@ interface InspectorProps {
   onUpdate: (id: string, patch: Partial<CircuitComponent>) => void;
   onDeleteComponent: (id: string) => void;
   onDeleteWire: (id: string) => void;
+  onInteractionStart: () => void;
+  onInteractionEnd: () => void;
 }
 
 interface RangeControlProps {
@@ -20,13 +22,22 @@ interface RangeControlProps {
   step: number;
   unit: string;
   onChange: (value: number) => void;
+  onStart: () => void;
+  onEnd: () => void;
 }
 
-function RangeControl({ label, value, min, max, step, unit, onChange }: RangeControlProps) {
+function RangeControl({ label, value, min, max, step, unit, onChange, onStart, onEnd }: RangeControlProps) {
   return (
     <label className="range-control">
       <span><span>{label}</span><strong>{Number.isInteger(value) ? value : value.toFixed(step < 0.1 ? 2 : 1)} <small>{unit}</small></strong></span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <input
+        type="range" min={min} max={max} step={step} value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        onPointerDown={onStart}
+        onPointerUp={onEnd}
+        onPointerCancel={onEnd}
+        onBlur={onEnd}
+      />
       <span className="range-limits"><small>{min} {unit}</small><small>{max} {unit}</small></span>
     </label>
   );
@@ -41,7 +52,11 @@ const VOLTAGE_RANGES: Partial<Record<ComponentKind, { label: string; min: number
 
 export default function Inspector({
   components, selectedComponent, selectedWire, result, onUpdate, onDeleteComponent, onDeleteWire,
+  onInteractionStart, onInteractionEnd,
 }: InspectorProps) {
+  const Range = (props: Omit<RangeControlProps, 'onStart' | 'onEnd'>) => (
+    <RangeControl {...props} onStart={onInteractionStart} onEnd={onInteractionEnd} />
+  );
   const bulb = components.find((component) => component.kind === 'bulb');
   const bulbReading = bulb ? result.readings[bulb.id] : undefined;
   const switchClosed = components.some((component) => component.kind === 'switch' && component.closed !== false);
@@ -75,8 +90,17 @@ export default function Inspector({
               <button type="button" className="icon-button danger" title="删除器材" onClick={() => onDeleteComponent(selectedComponent.id)}><Trash2 size={15} /></button>
             </div>
 
+            <div className="rotation-control">
+              <span>摆放方向</span>
+              <div>
+                <button type="button" title="逆时针旋转" onClick={() => onUpdate(selectedComponent.id, { rotation: normalizeRotation((selectedComponent.rotation ?? 0) - 90) })}><RotateCcw size={14} /></button>
+                <strong>{normalizeRotation(selectedComponent.rotation)}°</strong>
+                <button type="button" title="顺时针旋转" onClick={() => onUpdate(selectedComponent.id, { rotation: normalizeRotation((selectedComponent.rotation ?? 0) + 90) })}><RotateCw size={14} /></button>
+              </div>
+            </div>
+
             {VOLTAGE_RANGES[selectedComponent.kind] && (
-              <RangeControl
+              <Range
                 label={VOLTAGE_RANGES[selectedComponent.kind]!.label}
                 value={selectedComponent.voltage ?? 6}
                 min={VOLTAGE_RANGES[selectedComponent.kind]!.min}
@@ -90,14 +114,14 @@ export default function Inspector({
               <div className="device-note">干电池电压固定为 1.5 V，不可调节。</div>
             )}
             {(selectedComponent.kind === 'bulb' || selectedComponent.kind === 'resistor') && (
-              <RangeControl label="电阻阻值" value={selectedComponent.resistance ?? 10} min={1} max={100} step={1} unit="Ω"
+              <Range label="电阻阻值" value={selectedComponent.resistance ?? 10} min={1} max={100} step={1} unit="Ω"
                 onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
             )}
             {selectedComponent.kind === 'rheostat' && (
               <>
-                <RangeControl label="滑片位置" value={Math.round((selectedComponent.position ?? 0.5) * 100)} min={0} max={100} step={1} unit="%"
+                <Range label="滑片位置" value={Math.round((selectedComponent.position ?? 0.5) * 100)} min={0} max={100} step={1} unit="%"
                   onChange={(position) => onUpdate(selectedComponent.id, { position: position / 100 })} />
-                <RangeControl label="最大阻值" value={selectedComponent.maxResistance ?? 20} min={5} max={100} step={5} unit="Ω"
+                <Range label="最大阻值" value={selectedComponent.maxResistance ?? 20} min={5} max={100} step={5} unit="Ω"
                   onChange={(maxResistance) => onUpdate(selectedComponent.id, { maxResistance })} />
               </>
             )}
@@ -124,7 +148,7 @@ export default function Inspector({
               </div>
             )}
             {selectedComponent.kind === 'resistanceBox' && (
-              <RangeControl label="电阻值" value={Math.round(selectedComponent.resistance ?? 100)} min={0} max={9999} step={10} unit="Ω"
+              <Range label="电阻值" value={Math.round(selectedComponent.resistance ?? 100)} min={0} max={9999} step={10} unit="Ω"
                 onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
             )}
             {selectedComponent.kind === 'led' && (
@@ -137,12 +161,12 @@ export default function Inspector({
               <div className="device-note">通电后电磁铁吸动小锤，反复敲击铃碗发出声音。</div>
             )}
             {selectedComponent.kind === 'pencilLead' && (
-              <RangeControl label="接入电阻" value={Math.round(selectedComponent.resistance ?? 10)} min={2} max={40} step={1} unit="Ω"
+              <Range label="接入电阻" value={Math.round(selectedComponent.resistance ?? 10)} min={2} max={40} step={1} unit="Ω"
                 onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
             )}
             {selectedComponent.kind === 'calorimeter' && (
               <>
-                <RangeControl label="发热电阻" value={Math.round(selectedComponent.resistance ?? 5)} min={1} max={20} step={1} unit="Ω"
+                <Range label="发热电阻" value={Math.round(selectedComponent.resistance ?? 5)} min={1} max={20} step={1} unit="Ω"
                   onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
                 <div className="device-note">
                   当前液体温度：{(selectedComponent.temperature ?? 20).toFixed(1)} °C。依据焦耳定律 Q = I²Rt，通电时间越长温度越高。

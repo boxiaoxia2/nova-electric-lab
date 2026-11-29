@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { CATALOG, getTerminals } from '../circuit/catalog';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
+import { CATALOG, getTerminals, normalizeRotation } from '../circuit/catalog';
 import type { CircuitComponent, ComponentReading, TerminalRef } from '../circuit/types';
 
 interface GraphicProps {
@@ -24,15 +24,28 @@ function formatStopwatch(component: CircuitComponent) {
   return `${String(minutes).padStart(2, '0')}:${rest.toFixed(1).padStart(4, '0')}`;
 }
 
+function Screw({ x, y, id }: { x: number; y: number; id: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="3.4" fill={`url(#${id}-metal)`} stroke="#3a4354" strokeWidth=".6" />
+      <circle r="1.9" fill="#20262f" opacity=".7" />
+      <path d="M-2 0H2" stroke="#9aa5b5" strokeWidth=".7" />
+    </g>
+  );
+}
+
 function EquipmentBase({ width, y, id }: { width: number; y: number; id: string }) {
   return (
     <g>
-      <ellipse cx={width / 2} cy={y + 37} rx={width * 0.45} ry="9" fill="#172036" opacity=".16" />
+      <ellipse cx={width / 2} cy={y + 38} rx={width * 0.47} ry="10" fill="#05080d" opacity=".55" />
       <rect x="6" y={y} width={width - 12} height="29" rx="6" fill={`url(#${id}-base)`} />
+      <rect x="6" y={y} width={width - 12} height="29" rx="6" fill={`url(#${id}-brushed)`} opacity=".5" />
       <path d={`M6 ${y + 22}h${width - 12}v9a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z`} fill={`url(#${id}-front)`} />
-      <path d={`M14 ${y + 4}h${width - 28}`} stroke="#aab4c8" strokeOpacity=".35" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="23" cy={y + 23} r="4" fill="#8994a9" opacity=".65" />
-      <text x="32" y={y + 26} fill="#c5ccda" fontSize="7" fontWeight="700" letterSpacing="1">NOVA</text>
+      <path d={`M6 ${y + 1.2}h${width - 12}`} stroke="#ffffff" strokeOpacity=".16" strokeWidth="1.4" strokeLinecap="round" />
+      <path d={`M14 ${y + 4}h${width - 28}`} stroke="#aab4c8" strokeOpacity=".18" strokeWidth="2" strokeLinecap="round" />
+      <Screw x={17} y={y + 15} id={id} />
+      <Screw x={width - 17} y={y + 15} id={id} />
+      <text x="27" y={y + 25} fill="#8f9bad" fontSize="6.5" fontWeight="700" letterSpacing="1.4">NOVA</text>
     </g>
   );
 }
@@ -100,21 +113,26 @@ export function InstrumentGraphic({ component, reading, preview = false }: Graph
     <svg className="instrument-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={CATALOG[kind].name}>
       <defs>
         <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f8fbff" /><stop offset=".22" stopColor="#a9b5c6" />
-          <stop offset=".48" stopColor="#eef3f9" /><stop offset=".75" stopColor="#758197" /><stop offset="1" stopColor="#dbe3ee" />
+          <stop offset="0" stopColor="#e9eef5" /><stop offset=".22" stopColor="#96a1b1" />
+          <stop offset=".48" stopColor="#dde4ee" /><stop offset=".75" stopColor="#5f6a7c" /><stop offset="1" stopColor="#cbd4e0" />
         </linearGradient>
         <linearGradient id={`${id}-base`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#69758f" /><stop offset=".45" stopColor="#4c5872" /><stop offset="1" stopColor="#35415b" />
+          <stop offset="0" stopColor="#5a6577" /><stop offset=".45" stopColor="#434d5f" /><stop offset="1" stopColor="#333c4b" />
         </linearGradient>
         <linearGradient id={`${id}-front`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#414d68" /><stop offset="1" stopColor="#27324a" />
+          <stop offset="0" stopColor="#39434f" /><stop offset="1" stopColor="#232c39" />
         </linearGradient>
         <linearGradient id={`${id}-green`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#35e3a7" /><stop offset=".5" stopColor="#13bd83" /><stop offset="1" stopColor="#07885f" />
+          <stop offset="0" stopColor="#4aa98c" /><stop offset=".5" stopColor="#1f7e66" /><stop offset="1" stopColor="#0e5443" />
         </linearGradient>
         <linearGradient id={`${id}-orange`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd67c" /><stop offset="1" stopColor="#f2a343" />
+          <stop offset="0" stopColor="#e6b56a" /><stop offset="1" stopColor="#c9873a" />
         </linearGradient>
+        <pattern id={`${id}-brushed`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(90)">
+          <path d="M0 0V7" stroke="#ffffff" strokeOpacity=".07" strokeWidth=".6" />
+          <path d="M2.5 0V7" stroke="#000000" strokeOpacity=".09" strokeWidth=".6" />
+          <path d="M5 0V7" stroke="#ffffff" strokeOpacity=".04" strokeWidth=".6" />
+        </pattern>
         <linearGradient id={`${id}-face`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffffff" /><stop offset=".65" stopColor="#f1f4fa" /><stop offset="1" stopColor="#dce3f0" />
         </linearGradient>
@@ -142,7 +160,7 @@ export function InstrumentGraphic({ component, reading, preview = false }: Graph
           <stop offset="0" stopColor="#fbe9b4" /><stop offset=".45" stopColor="#d8ac4e" /><stop offset="1" stopColor="#9a6f24" />
         </linearGradient>
         <linearGradient id={`${id}-blue`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7fb0e8" /><stop offset=".45" stopColor="#3f72b6" /><stop offset="1" stopColor="#274c83" />
+          <stop offset="0" stopColor="#6f93bd" /><stop offset=".45" stopColor="#3a5c86" /><stop offset="1" stopColor="#263f5f" />
         </linearGradient>
         <linearGradient id={`${id}-fan`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#55e0be" /><stop offset="1" stopColor="#128a74" />
@@ -549,6 +567,7 @@ interface InstrumentProps extends GraphicProps {
   wiring: boolean;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>, component: CircuitComponent) => void;
   onTerminalDown: (event: ReactPointerEvent<HTMLButtonElement>, ref: TerminalRef) => void;
+  onContextMenu: (event: ReactMouseEvent<HTMLDivElement>, component: CircuitComponent) => void;
 }
 
 function instrumentDetail(component: CircuitComponent, reading?: ComponentReading) {
@@ -577,18 +596,21 @@ function instrumentDetail(component: CircuitComponent, reading?: ComponentReadin
 }
 
 export default function Instrument({
-  component, reading, selected, wiring, onPointerDown, onTerminalDown,
+  component, reading, selected, wiring, onPointerDown, onTerminalDown, onContextMenu,
 }: InstrumentProps) {
   const catalog = CATALOG[component.kind];
+  const rotation = normalizeRotation(component.rotation);
   const style: CSSProperties = {
     left: component.x, top: component.y, width: catalog.width, height: catalog.height,
+    transform: rotation ? `rotate(${rotation}deg)` : undefined,
   };
   return (
     <div
-      className={`instrument instrument-${component.kind}${selected ? ' is-selected' : ''}${wiring ? ' is-wiring' : ''}`}
+      className={`instrument instrument-${component.kind}${selected ? ' is-selected' : ''}${wiring ? ' is-wiring' : ''}${rotation ? ' is-rotated' : ''}`}
       style={style}
       data-instrument-id={component.id}
       onPointerDown={(event) => onPointerDown(event, component)}
+      onContextMenu={(event) => onContextMenu(event, component)}
     >
       <InstrumentGraphic component={component} reading={reading} />
       {getTerminals(component).map((terminal) => (
@@ -609,9 +631,11 @@ export default function Instrument({
           onClick={(event) => event.preventDefault()}
         />
       ))}
-      <div className="instrument-caption">
-        <span>{catalog.name}</span><strong>{instrumentDetail(component, reading)}</strong>
-      </div>
+      {!rotation && (
+        <div className="instrument-caption">
+          <span>{catalog.name}</span><strong>{instrumentDetail(component, reading)}</strong>
+        </div>
+      )}
     </div>
   );
 }

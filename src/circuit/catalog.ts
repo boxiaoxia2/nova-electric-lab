@@ -163,6 +163,52 @@ export const CATALOG: Record<ComponentKind, CatalogEntry> = {
 
 export const CATALOG_LIST = Object.values(CATALOG);
 
+export const WORLD_WIDTH = 1400;
+export const WORLD_HEIGHT = 900;
+
+export function normalizeRotation(value?: number): 0 | 90 | 180 | 270 {
+  const wrapped = ((Math.round((value ?? 0) / 90) * 90) % 360 + 360) % 360;
+  return wrapped as 0 | 90 | 180 | 270;
+}
+
+export interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** 器材旋转后的世界包围盒（绕器材中心旋转）。 */
+export function getVisualBounds(component: CircuitComponent): Bounds {
+  const { width, height } = CATALOG[component.kind];
+  const rotation = normalizeRotation(component.rotation);
+  const swap = rotation === 90 || rotation === 270;
+  const visualWidth = swap ? height : width;
+  const visualHeight = swap ? width : height;
+  const centerX = component.x + width / 2;
+  const centerY = component.y + height / 2;
+  return {
+    x: centerX - visualWidth / 2,
+    y: centerY - visualHeight / 2,
+    width: visualWidth,
+    height: visualHeight,
+  };
+}
+
+/** 将器材中心限制在世界范围内，返回左上角坐标。 */
+export function clampPosition(component: CircuitComponent, x: number, y: number): Point {
+  const { width, height } = CATALOG[component.kind];
+  const bounds = getVisualBounds({ ...component, x, y });
+  const centerX = x + width / 2;
+  const centerY = y + height / 2;
+  const halfW = bounds.width / 2;
+  const halfH = bounds.height / 2;
+  const margin = 4;
+  const clampedCenterX = Math.min(WORLD_WIDTH - margin - halfW, Math.max(margin + halfW, centerX));
+  const clampedCenterY = Math.min(WORLD_HEIGHT - margin - halfH, Math.max(margin + halfH, centerY));
+  return { x: clampedCenterX - width / 2, y: clampedCenterY - height / 2 };
+}
+
 let sequence = 0;
 export function createComponent(kind: ComponentKind, x: number, y: number, id?: string): CircuitComponent {
   const base: CircuitComponent = {
@@ -210,7 +256,29 @@ export function getTerminals(component: CircuitComponent): TerminalDefinition[] 
 export function getTerminalPosition(component: CircuitComponent, terminalId: string): Point {
   const terminal = getTerminals(component).find((item) => item.id === terminalId);
   if (!terminal) return { x: component.x, y: component.y };
-  return { x: component.x + terminal.x, y: component.y + terminal.y };
+  const { width, height } = CATALOG[component.kind];
+  const rotation = normalizeRotation(component.rotation);
+  if (!rotation) return { x: component.x + terminal.x, y: component.y + terminal.y };
+  const radians = (rotation * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const dx = terminal.x - width / 2;
+  const dy = terminal.y - height / 2;
+  return {
+    x: component.x + width / 2 + dx * cos - dy * sin,
+    y: component.y + height / 2 + dx * sin + dy * cos,
+  };
+}
+
+/** 复制一个器材（新 id，位置偏移），并保留参数与旋转。 */
+export function duplicateComponent(component: CircuitComponent, offsetX = 24, offsetY = 24): CircuitComponent {
+  const clone: CircuitComponent = {
+    ...component,
+    id: `${component.kind}-${Date.now().toString(36)}-${sequence++}`,
+    x: component.x + offsetX,
+    y: component.y + offsetY,
+  };
+  return clone;
 }
 
 export function getRefPosition(components: CircuitComponent[], ref: TerminalRef): Point {
@@ -220,12 +288,12 @@ export function getRefPosition(components: CircuitComponent[], ref: TerminalRef)
 
 export function createInitialExperiment(): ExperimentState {
   const components = [
-    createComponent('battery', 28, 245, 'battery-1'),
-    createComponent('switch', 235, 80, 'switch-1'),
-    createComponent('ammeter', 525, 45, 'ammeter-1'),
-    createComponent('bulb', 505, 335, 'bulb-1'),
-    createComponent('rheostat', 250, 510, 'rheostat-1'),
-    createComponent('voltmeter', 690, 335, 'voltmeter-1'),
+    createComponent('battery', 80, 330, 'battery-1'),
+    createComponent('switch', 360, 90, 'switch-1'),
+    createComponent('ammeter', 640, 60, 'ammeter-1'),
+    createComponent('bulb', 600, 440, 'bulb-1'),
+    createComponent('rheostat', 300, 640, 'rheostat-1'),
+    createComponent('voltmeter', 860, 440, 'voltmeter-1'),
   ];
   return {
     components,

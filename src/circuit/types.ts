@@ -49,6 +49,7 @@ export interface CircuitComponent {
   kind: ComponentKind;
   x: number;
   y: number;
+  rotation?: number;
   voltage?: number;
   resistance?: number;
   maxResistance?: number;
