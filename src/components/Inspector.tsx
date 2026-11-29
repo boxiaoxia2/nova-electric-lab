@@ -1,6 +1,6 @@
 import { Check, Circle, Gauge, Lightbulb, MousePointer2, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { CATALOG } from '../circuit/catalog';
-import type { CircuitComponent, SolveResult, Wire } from '../circuit/types';
+import type { CircuitComponent, ComponentKind, SolveResult, Wire } from '../circuit/types';
 
 interface InspectorProps {
   components: CircuitComponent[];
@@ -31,6 +31,13 @@ function RangeControl({ label, value, min, max, step, unit, onChange }: RangeCon
     </label>
   );
 }
+
+const VOLTAGE_RANGES: Partial<Record<ComponentKind, { label: string; min: number; max: number; step: number }>> = {
+  battery: { label: '电源电压', min: 1.5, max: 12, step: 1.5 },
+  batteryPack: { label: '电池组电压', min: 1.5, max: 9, step: 1.5 },
+  storageBattery: { label: '蓄电池电压', min: 2, max: 12, step: 2 },
+  powerSupply: { label: '输出直流电压', min: 0, max: 16, step: 1 },
+};
 
 export default function Inspector({
   components, selectedComponent, selectedWire, result, onUpdate, onDeleteComponent, onDeleteWire,
@@ -68,9 +75,19 @@ export default function Inspector({
               <button type="button" className="icon-button danger" title="删除器材" onClick={() => onDeleteComponent(selectedComponent.id)}><Trash2 size={15} /></button>
             </div>
 
-            {selectedComponent.kind === 'battery' && (
-              <RangeControl label="电源电压" value={selectedComponent.voltage ?? 6} min={1.5} max={12} step={1.5} unit="V"
-                onChange={(voltage) => onUpdate(selectedComponent.id, { voltage })} />
+            {VOLTAGE_RANGES[selectedComponent.kind] && (
+              <RangeControl
+                label={VOLTAGE_RANGES[selectedComponent.kind]!.label}
+                value={selectedComponent.voltage ?? 6}
+                min={VOLTAGE_RANGES[selectedComponent.kind]!.min}
+                max={VOLTAGE_RANGES[selectedComponent.kind]!.max}
+                step={VOLTAGE_RANGES[selectedComponent.kind]!.step}
+                unit="V"
+                onChange={(voltage) => onUpdate(selectedComponent.id, { voltage })}
+              />
+            )}
+            {selectedComponent.kind === 'dryCell' && (
+              <div className="device-note">干电池电压固定为 1.5 V，不可调节。</div>
             )}
             {(selectedComponent.kind === 'bulb' || selectedComponent.kind === 'resistor') && (
               <RangeControl label="电阻阻值" value={selectedComponent.resistance ?? 10} min={1} max={100} step={1} unit="Ω"
@@ -90,6 +107,34 @@ export default function Inspector({
                 <span className="switch-track"><span /></span>
                 <span><strong>{selectedComponent.closed === false ? '开关已断开' : '开关已闭合'}</strong><small>点击切换通断状态</small></span>
               </button>
+            )}
+            {selectedComponent.kind === 'fuse' && (
+              <div className="meter-range-control">
+                <span>额定电流</span>
+                <div className="fuse-ratings">
+                  {[0.5, 1, 2].map((rating) => (
+                    <button key={rating} type="button" className={selectedComponent.rating === rating ? 'active' : ''}
+                      onClick={() => onUpdate(selectedComponent.id, { rating })}>{rating} A</button>
+                  ))}
+                </div>
+                {selectedComponent.blown
+                  ? <button type="button" className="button primary fuse-reset"
+                      onClick={() => onUpdate(selectedComponent.id, { blown: false })}>更换保险丝</button>
+                  : <small>电流超过额定值时保险丝会自动熔断</small>}
+              </div>
+            )}
+            {selectedComponent.kind === 'resistanceBox' && (
+              <RangeControl label="电阻值" value={Math.round(selectedComponent.resistance ?? 100)} min={0} max={9999} step={10} unit="Ω"
+                onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
+            )}
+            {selectedComponent.kind === 'led' && (
+              <div className="device-note">发光二极管具有单向导电性：正极接电源正极时才导通发光，反向接入相当于断路。</div>
+            )}
+            {selectedComponent.kind === 'motor' && (
+              <div className="device-note">通电后转子开始旋转，电流越大转速越快；改变电流方向可改变旋转方向。</div>
+            )}
+            {selectedComponent.kind === 'bell' && (
+              <div className="device-note">通电后电磁铁吸动小锤，反复敲击铃碗发出声音。</div>
             )}
             {(selectedComponent.kind === 'ammeter' || selectedComponent.kind === 'voltmeter') && (
               <div className="meter-range-control">

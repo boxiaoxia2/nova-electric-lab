@@ -18,6 +18,19 @@ export default function App() {
   const selectedComponent = components.find((component) => component.id === selectedId) ?? null;
   const selectedWire = wires.find((wire) => wire.id === selectedWireId) ?? null;
 
+  useEffect(() => {
+    const burnt = components.filter((component) =>
+      component.kind === 'fuse' && !component.blown &&
+      Math.abs(result.readings[component.id]?.current ?? 0) > (component.rating ?? 1) * 1.02,
+    );
+    if (!burnt.length) return;
+    setExperiment((current) => ({
+      ...current,
+      components: current.components.map((component) =>
+        burnt.some((item) => item.id === component.id) ? { ...component, blown: true } : component),
+    }));
+  }, [components, result]);
+
   const selectComponent = (id: string) => {
     setSelectedId(id);
     setSelectedWireId(null);

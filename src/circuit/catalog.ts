@@ -66,6 +66,78 @@ export const CATALOG: Record<ComponentKind, CatalogEntry> = {
       { id: 'positive', label: '正接线柱 +', x: 142, y: 169, polarity: 'positive' },
     ],
   },
+  batteryPack: {
+    kind: 'batteryPack', name: '电池组', shortName: '电池组', category: '电源', width: 250, height: 106,
+    description: '两节电池串联，电压可调',
+    terminals: [
+      { id: 'negative', label: '负极 −', x: 26, y: 78, polarity: 'negative' },
+      { id: 'positive', label: '正极 +', x: 224, y: 78, polarity: 'positive' },
+    ],
+  },
+  dryCell: {
+    kind: 'dryCell', name: '一节干电池', shortName: '干电池', category: '电源', width: 150, height: 64,
+    description: '电压固定为 1.5 V 的干电池',
+    terminals: [
+      { id: 'negative', label: '负极 −', x: 18, y: 34, polarity: 'negative' },
+      { id: 'positive', label: '正极 +', x: 132, y: 34, polarity: 'positive' },
+    ],
+  },
+  storageBattery: {
+    kind: 'storageBattery', name: '蓄电池', shortName: '蓄电池', category: '电源', width: 150, height: 176,
+    description: '可反复充电的蓄电池',
+    terminals: [
+      { id: 'negative', label: '负极 −', x: 48, y: 20, polarity: 'negative' },
+      { id: 'positive', label: '正极 +', x: 104, y: 20, polarity: 'positive' },
+    ],
+  },
+  powerSupply: {
+    kind: 'powerSupply', name: '实验电源', shortName: '电源', category: '电源', width: 240, height: 146,
+    description: '可调直流输出，0–16 V',
+    terminals: [
+      { id: 'negative', label: '负极 −', x: 96, y: 24, polarity: 'negative' },
+      { id: 'positive', label: '正极 +', x: 128, y: 24, polarity: 'positive' },
+    ],
+  },
+  fuse: {
+    kind: 'fuse', name: '保险丝', shortName: '保险丝', category: '基础器材', width: 220, height: 112,
+    description: '电流超过额定值时自动熔断',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 62, y: 80, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 158, y: 80, polarity: 'positive' },
+    ],
+  },
+  resistanceBox: {
+    kind: 'resistanceBox', name: '电阻箱', shortName: '电阻箱', category: '基础器材', width: 200, height: 196,
+    description: '旋钮调节的变阻器，0–9999 Ω',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 54, y: 172, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 146, y: 172, polarity: 'positive' },
+    ],
+  },
+  led: {
+    kind: 'led', name: '发光二极管', shortName: '二极管', category: '基础器材', width: 160, height: 120,
+    description: '具有单向导电性，正向接入时发光',
+    terminals: [
+      { id: 'negative', label: '负极 −', x: 52, y: 100, polarity: 'negative' },
+      { id: 'positive', label: '正极 +', x: 108, y: 100, polarity: 'positive' },
+    ],
+  },
+  motor: {
+    kind: 'motor', name: '小电机', shortName: '电机', category: '基础器材', width: 200, height: 182,
+    description: '通电后转子旋转，电流越大转得越快',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 44, y: 154, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 156, y: 154, polarity: 'positive' },
+    ],
+  },
+  bell: {
+    kind: 'bell', name: '电铃', shortName: '电铃', category: '基础器材', width: 150, height: 178,
+    description: '通电后电磁铁吸动小锤敲击铃碗',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 54, y: 146, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 96, y: 146, polarity: 'positive' },
+    ],
+  },
 };
 
 export const CATALOG_LIST = Object.values(CATALOG);
@@ -88,6 +160,12 @@ export function createComponent(kind: ComponentKind, x: number, y: number, id?: 
   }
   if (kind === 'ammeter') base.range = 0.6;
   if (kind === 'voltmeter') base.range = 15;
+  if (kind === 'batteryPack') base.voltage = 3;
+  if (kind === 'dryCell') base.voltage = 1.5;
+  if (kind === 'storageBattery') base.voltage = 2;
+  if (kind === 'powerSupply') base.voltage = 6;
+  if (kind === 'fuse') base.rating = 1;
+  if (kind === 'resistanceBox') base.resistance = 100;
   return base;
 }
 

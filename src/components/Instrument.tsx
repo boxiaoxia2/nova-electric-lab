@@ -122,6 +122,18 @@ export function InstrumentGraphic({ component, reading, preview = false }: Graph
         <filter id={`${id}-glow`} x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
+        <linearGradient id={`${id}-wood`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d3a06b" /><stop offset=".45" stopColor="#b97c42" /><stop offset="1" stopColor="#8f5a2c" />
+        </linearGradient>
+        <linearGradient id={`${id}-brass`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fbe9b4" /><stop offset=".45" stopColor="#d8ac4e" /><stop offset="1" stopColor="#9a6f24" />
+        </linearGradient>
+        <linearGradient id={`${id}-blue`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7fb0e8" /><stop offset=".45" stopColor="#3f72b6" /><stop offset="1" stopColor="#274c83" />
+        </linearGradient>
+        <linearGradient id={`${id}-fan`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#55e0be" /><stop offset="1" stopColor="#128a74" />
+        </linearGradient>
       </defs>
 
       {kind === 'battery' && (
@@ -205,6 +217,218 @@ export function InstrumentGraphic({ component, reading, preview = false }: Graph
         </g>
       )}
 
+      {kind === 'batteryPack' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="125" cy="98" rx="106" ry="7" fill="#1b2940" opacity=".15" />
+          <rect x="12" y="52" width="226" height="34" rx="9" fill={`url(#${id}-base)`} />
+          <path d="M12 74h226v3a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z" fill={`url(#${id}-front)`} />
+          {[0, 1].map((cell) => (
+            <g key={cell} transform={`translate(${28 + cell * 100} 0)`}>
+              <rect x="0" y="20" width="98" height="38" rx="15" fill={`url(#${id}-green)`} />
+              <rect x="0" y="20" width="98" height="12" rx="6" fill={`url(#${id}-orange)`} opacity=".9" />
+              <rect x={cell === 0 ? 0 : 86} y="24" width="12" height="30" rx="3" fill={`url(#${id}-metal)`} />
+              <path d="M14 32v14" stroke="#fff" strokeOpacity=".22" strokeWidth="4" strokeLinecap="round" />
+              <text x="58" y="47" textAnchor="middle" fill="#e5fff6" fontSize="9" fontWeight="700">+</text>
+            </g>
+          ))}
+          <text x="125" y="76" textAnchor="middle" fill="#dbe4f1" fontSize="8" fontWeight="700" letterSpacing="1.2">
+            {component.voltage ?? 3} V · 电池组
+          </text>
+        </g>
+      )}
+
+      {kind === 'dryCell' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="75" cy="57" rx="56" ry="5" fill="#1b2940" opacity=".16" />
+          <rect x="18" y="15" width="112" height="35" rx="17" fill={`url(#${id}-metal)`} />
+          <rect x="26" y="19" width="96" height="27" rx="13" fill={`url(#${id}-blue)`} />
+          <rect x="122" y="20" width="12" height="25" rx="4" fill={`url(#${id}-metal)`} />
+          <rect x="18" y="20" width="9" height="25" rx="4" fill="#7c8798" />
+          <text x="74" y="38" textAnchor="middle" fill="#eaf3ff" fontSize="10" fontWeight="750" letterSpacing=".5">1.5V</text>
+          <text x="108" y="38" textAnchor="middle" fill="#ffe3a8" fontSize="11" fontWeight="700">+</text>
+        </g>
+      )}
+
+      {kind === 'storageBattery' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="75" cy="161" rx="55" ry="7" fill="#1b2940" opacity=".16" />
+          <rect x="20" y="26" width="110" height="130" rx="12" fill={`url(#${id}-green)`} />
+          <rect x="20" y="26" width="110" height="18" rx="8" fill={`url(#${id}-orange)`} opacity=".92" />
+          <rect x="16" y="14" width="118" height="18" rx="7" fill="#26324a" />
+          <path d="M30 58v82" stroke="#fff" strokeOpacity=".14" strokeWidth="7" strokeLinecap="round" />
+          <text x="75" y="106" textAnchor="middle" fill="#e6fff5" fontSize="24" fontWeight="750">{component.voltage ?? 2}<tspan fontSize="13"> V</tspan></text>
+          <text x="75" y="126" textAnchor="middle" fill="#d0f6e8" fontSize="7" fontWeight="700" letterSpacing="1.6">STORAGE</text>
+          <text x="75" y="143" textAnchor="middle" fill="#b9ebdb" fontSize="6.5" letterSpacing="1">NOVA BATTERY</text>
+        </g>
+      )}
+
+      {kind === 'powerSupply' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="120" cy="138" rx="106" ry="7" fill="#1b2940" opacity=".14" />
+          <rect x="8" y="10" width="224" height="124" rx="14" fill="#e8ecf2" stroke="#c3cbd9" />
+          <rect x="8" y="10" width="224" height="30" rx="14" fill="#d5dce7" />
+          <path d="M8 26h224" stroke="#b9c2d1" />
+          <text x="34" y="66" fill="#5d6b82" fontSize="9" fontWeight="700">直流</text>
+          <path d="M56 62h13" stroke="#df4b5b" strokeWidth="1.6" /><path d="M62.5 55.5v13" stroke="#df4b5b" strokeWidth="1.6" />
+          <text x="34" y="88" fill="#8c97a8" fontSize="9" fontWeight="700">交流</text>
+          <path d="M57 85q3-6 6 0t6 0" fill="none" stroke="#98a3b4" strokeWidth="1.5" />
+          <circle cx="28" cy="110" r="4" fill="#31c093" />
+          <text x="37" y="113" fill="#7c8899" fontSize="7" fontWeight="600">ON</text>
+          {(() => {
+            const voltage = Math.min(16, Math.max(0, component.voltage ?? 6));
+            const angle = -135 + (voltage / 16) * 270;
+            return (
+              <g transform="translate(170 84)">
+                <circle r="34" fill="#dbe1ea" stroke="#b4bdcc" />
+                <circle r="28" fill="#f6f8fc" stroke="#cdd5e1" />
+                {Array.from({ length: 17 }, (_, i) => {
+                  const a = (-135 + i * 16.875) * Math.PI / 180;
+                  return <line key={i} x1={Math.sin(a) * 25} y1={-Math.cos(a) * 25} x2={Math.sin(a) * 28} y2={-Math.cos(a) * 28} stroke="#9aa5b7" strokeWidth={i % 4 === 0 ? 1.6 : .8} />;
+                })}
+                <g transform={`rotate(${angle})`}>
+                  <path d="M0 0V-20" stroke="#3d4a62" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="0" cy="-20" r="3.5" fill="#3d4a62" />
+                </g>
+                <circle r="5" fill="#c3ccda" />
+                <text x="0" y="19" textAnchor="middle" fill="#4a5871" fontSize="10" fontWeight="750">{voltage}V</text>
+              </g>
+            );
+          })()}
+          <text x="34" y="126" fill="#96a0b1" fontSize="6.5" letterSpacing=".6">0–16 V · DC</text>
+        </g>
+      )}
+
+      {kind === 'fuse' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="110" cy="103" rx="99" ry="6" fill="#1b2940" opacity=".15" />
+          <rect x="8" y="18" width="204" height="78" rx="7" fill={`url(#${id}-wood)`} />
+          <path d="M8 45h204M8 68h204" stroke="#8a5528" strokeOpacity=".35" strokeWidth="1" />
+          <rect x="16" y="24" width="188" height="66" rx="5" fill="none" stroke="#efd0a6" strokeOpacity=".3" />
+          <text x="110" y="38" textAnchor="middle" fill="#6b3f1b" fontSize="11" fontWeight="750" letterSpacing="2">保险丝</text>
+          <circle cx="62" cy="80" r="11" fill={`url(#${id}-metal)`} stroke="#8d5527" />
+          <circle cx="62" cy="80" r="7" fill="#c33f4f" />
+          <circle cx="158" cy="80" r="11" fill={`url(#${id}-metal)`} stroke="#8d5527" />
+          <circle cx="158" cy="80" r="7" fill="#c33f4f" />
+          <rect x="74" y="66" width="72" height="26" rx="13" fill={component.blown ? '#8e8a84' : `url(#${id}-glass)`} stroke="#9aa3ad" opacity={component.blown ? .75 : 1} />
+          <rect x="74" y="66" width="13" height="26" rx="5" fill={`url(#${id}-metal)`} />
+          <rect x="133" y="66" width="13" height="26" rx="5" fill={`url(#${id}-metal)`} />
+          {component.blown ? (
+            <g>
+              <path d="M87 79h14M119 79h14" stroke="#5b5148" strokeWidth="1.6" />
+              <circle cx="110" cy="79" r="5" fill="#2e2a26" opacity=".55" />
+            </g>
+          ) : (
+            <path d="M87 79h46" stroke="#7b6a52" strokeWidth="1.6" />
+          )}
+          <text x="110" y="106" textAnchor="middle" fill="#7a4a20" fontSize="8" fontWeight="650">
+            {component.blown ? '已熔断' : `额定 ${component.rating ?? 1} A`}
+          </text>
+        </g>
+      )}
+
+      {kind === 'resistanceBox' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="100" cy="187" rx="86" ry="6" fill="#1b2940" opacity=".15" />
+          <rect x="10" y="12" width="180" height="172" rx="14" fill={`url(#${id}-base)`} />
+          <rect x="20" y="22" width="160" height="136" rx="10" fill="#2f3b52" stroke="#1c2536" />
+          {(() => {
+            const value = Math.min(9999, Math.max(0, Math.round(component.resistance ?? 100)));
+            const digits = [Math.floor(value / 1000) % 10, Math.floor(value / 100) % 10, Math.floor(value / 10) % 10, value % 10];
+            const dials = [[62, 60], [138, 60], [62, 116], [138, 116]];
+            const labels = ['×1000', '×100', '×10', '×1'];
+            return (
+              <g>
+                {dials.map(([x, y], index) => (
+                  <g key={index} transform={`translate(${x} ${y})`}>
+                    <circle r="23" fill={`url(#${id}-metal)`} stroke="#7c8798" />
+                    <circle r="18" fill="#f0ede4" />
+                    <g transform={`rotate(${digits[index] * 36})`}>
+                      <path d="M0 3V-14" stroke="#c2493c" strokeWidth="2.4" strokeLinecap="round" />
+                    </g>
+                    <circle r="3.5" fill="#6d7889" />
+                    <text x="0" y="34" textAnchor="middle" fill="#a9b5c8" fontSize="6.5" fontWeight="600">{labels[index]}</text>
+                  </g>
+                ))}
+                <text x="100" y="171" textAnchor="middle" fill="#dbe4f1" fontSize="9" fontWeight="700">{value} Ω</text>
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {kind === 'led' && (() => {
+        const brightness = clamp((reading?.current ?? 0) / 0.02);
+        return (
+          <g>
+            {brightness > 0.02 && <circle cx="80" cy="54" r="30" fill={`url(#${id}-light)`} opacity={brightness * 0.9} filter={`url(#${id}-glow)`} />}
+            <ellipse cx="80" cy="105" rx="44" ry="5" fill="#1b2940" opacity=".15" />
+            <path d="M52 88l14-18v-8M108 88l-14-18v-8" fill="none" stroke={`url(#${id}-metal)`} strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M62 68V50a18 18 0 0 1 36 0v18z" fill={`url(#${id}-glass)`} stroke="#9aa8ad" strokeWidth="1.2" />
+            <path d="M62 68h36" stroke="#9aa8ad" strokeWidth="1.2" />
+            <circle cx="80" cy="52" r="10" fill={brightness > 0.02 ? '#ffe97a' : '#c3ced3'} opacity={0.55 + brightness * 0.45} />
+            <path d="M70 58l8-10m4 10l8-10" stroke="#e8f6f2" strokeOpacity=".55" strokeWidth="1.4" />
+            {brightness > 0.15 && (
+              <g stroke="#ffd35c" strokeWidth="1.6" strokeLinecap="round" opacity={brightness}>
+                <path d="M50 40l-7-7M80 30V20M110 40l7-7" />
+              </g>
+            )}
+            <rect x="34" y="86" width="92" height="24" rx="7" fill={`url(#${id}-base)`} />
+            <circle cx="52" cy="96" r="8" fill={`url(#${id}-metal)`} stroke="#5b6577" />
+            <circle cx="108" cy="96" r="8" fill={`url(#${id}-metal)`} stroke="#5b6577" />
+            <text x="80" y="104" textAnchor="middle" fill="#c7d2e2" fontSize="6.5" fontWeight="700" letterSpacing="1">LED</text>
+          </g>
+        );
+      })()}
+
+      {kind === 'motor' && (() => {
+        const current = Math.abs(reading?.current ?? 0);
+        const spinning = current > 0.001;
+        const duration = Math.max(0.18, 1.9 / (1 + current * 26));
+        return (
+          <g>
+            <ellipse cx="100" cy="168" rx="83" ry="7" fill="#1b2940" opacity=".15" />
+            <path d="M44 54h112" stroke={`url(#${id}-metal)`} strokeWidth="7" strokeLinecap="round" />
+            <rect x="38" y="54" width="26" height="80" rx="5" fill={`url(#${id}-blue)`} />
+            <text x="51" y="98" textAnchor="middle" fill="#e8f3ff" fontSize="15" fontWeight="800">S</text>
+            <rect x="136" y="54" width="26" height="80" rx="5" fill="#d04555" />
+            <text x="149" y="98" textAnchor="middle" fill="#fff0f2" fontSize="15" fontWeight="800">N</text>
+            <g className={`motor-rotor${spinning ? ' is-spinning' : ''}`} style={spinning ? { animationDuration: `${duration}s` } : undefined}>
+              {[0, 120, 240].map((angle) => (
+                <ellipse key={angle} cx="100" cy="64" rx="12" ry="27" fill={`url(#${id}-fan)`} opacity=".95" transform={`rotate(${angle} 100 92)`} />
+              ))}
+              <circle cx="100" cy="92" r="10" fill={`url(#${id}-metal)`} stroke="#6c7a8d" />
+              <circle cx="100" cy="92" r="3.5" fill="#4a5b70" />
+            </g>
+            <rect x="22" y="140" width="156" height="24" rx="7" fill={`url(#${id}-base)`} />
+            <path d="M34 145h132" stroke="#aab4c8" strokeOpacity=".3" strokeWidth="2" strokeLinecap="round" />
+            <text x="100" y="176" textAnchor="middle" fill="#5c6a80" fontSize="7.5" fontWeight="600">{spinning ? '转子旋转中' : '小电机'}</text>
+          </g>
+        );
+      })()}
+
+      {kind === 'bell' && (() => {
+        const current = Math.abs(reading?.current ?? 0);
+        const ringing = current > 0.002;
+        return (
+          <g>
+            <ellipse cx="75" cy="160" rx="42" ry="6" fill="#1b2940" opacity=".15" />
+            <rect x="42" y="30" width="66" height="106" rx="6" fill={`url(#${id}-wood)`} />
+            <path d="M42 58h66M42 86h66M42 114h66" stroke="#8a5528" strokeOpacity=".3" strokeWidth="1" />
+            <circle cx="75" cy="44" r="3.5" fill={`url(#${id}-brass)`} />
+            <path d="M50 88a25 25 0 0 1 50 0z" fill={`url(#${id}-brass)`} stroke="#9a6f24" strokeWidth="1" />
+            <rect x="46" y="86" width="58" height="7" rx="3" fill={`url(#${id}-brass)`} />
+            {ringing && <path d="M112 62q6 8 0 16M120 56q9 14 0 28" fill="none" stroke="#e0b45a" strokeWidth="1.6" strokeLinecap="round" opacity=".8" />}
+            <rect x="60" y="108" width="30" height="20" rx="4" fill={`url(#${id}-metal)`} stroke="#7c8798" />
+            <path d="M64 112v12M70 112v12M76 112v12M82 112v12" stroke="#8a94a3" strokeWidth="1" opacity=".8" />
+            <g className={`bell-hammer${ringing ? ' is-ringing' : ''}`}>
+              <path d="M75 94l20 6" stroke={`url(#${id}-metal)`} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="97" cy="101" r="6" fill={`url(#${id}-metal)`} stroke="#6f7a8b" />
+            </g>
+            <text x="75" y="170" textAnchor="middle" fill="#5c6a80" fontSize="7.5" fontWeight="600">{ringing ? '叮铃 · 发声' : '电铃'}</text>
+          </g>
+        );
+      })()}
+
       {(kind === 'ammeter' || kind === 'voltmeter') && <MeterDial component={component} reading={reading} id={id} />}
 
       {terminals.map((terminal) => (
@@ -234,6 +458,16 @@ function instrumentDetail(component: CircuitComponent, reading?: ComponentReadin
     case 'rheostat': return `滑片 ${Math.round((component.position ?? 0.5) * 100)}%`;
     case 'ammeter': return `${Math.abs(reading?.current ?? 0).toFixed(3)} A`;
     case 'voltmeter': return `${Math.abs(reading?.voltage ?? 0).toFixed(2)} V`;
+    case 'batteryPack': return `${component.voltage ?? 3} V`;
+    case 'dryCell': return '1.5 V';
+    case 'storageBattery': return `${component.voltage ?? 2} V`;
+    case 'powerSupply': return `${component.voltage ?? 6} V`;
+    case 'fuse': return component.blown ? '已熔断' : `额定 ${component.rating ?? 1} A`;
+    case 'resistanceBox': return `${Math.round(component.resistance ?? 100)} Ω`;
+    case 'led': return Math.abs(reading?.current ?? 0) > 0.0005
+      ? `${(Math.abs(reading?.current ?? 0) * 1000).toFixed(0)} mA` : '未导通';
+    case 'motor': return Math.abs(reading?.current ?? 0) > 0.001 ? '转动中' : '停止';
+    case 'bell': return Math.abs(reading?.current ?? 0) > 0.002 ? '发声' : '静音';
   }
 }
 

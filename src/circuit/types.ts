@@ -1,9 +1,18 @@
 export type ComponentKind =
   | 'battery'
+  | 'batteryPack'
+  | 'dryCell'
+  | 'storageBattery'
+  | 'powerSupply'
   | 'switch'
   | 'bulb'
   | 'resistor'
   | 'rheostat'
+  | 'fuse'
+  | 'resistanceBox'
+  | 'led'
+  | 'motor'
+  | 'bell'
   | 'ammeter'
   | 'voltmeter';
 
@@ -43,6 +52,8 @@ export interface CircuitComponent {
   position?: number;
   closed?: boolean;
   range?: number;
+  rating?: number;
+  blown?: boolean;
 }
 
 export interface TerminalRef {
