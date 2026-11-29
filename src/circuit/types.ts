@@ -13,6 +13,9 @@ export type ComponentKind =
   | 'led'
   | 'motor'
   | 'bell'
+  | 'pencilLead'
+  | 'calorimeter'
+  | 'stopwatch'
   | 'ammeter'
   | 'voltmeter';
 
@@ -54,6 +57,10 @@ export interface CircuitComponent {
   range?: number;
   rating?: number;
   blown?: boolean;
+  running?: boolean;
+  startedAt?: number;
+  elapsed?: number;
+  temperature?: number;
 }
 
 export interface TerminalRef {

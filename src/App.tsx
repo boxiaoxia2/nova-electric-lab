@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Atom, ChevronRight, CircuitBoard, Eraser, FlaskConical, RotateCcw, Zap } from 'lucide-react';
 import Bench from './components/Bench';
 import Inspector from './components/Inspector';
@@ -30,6 +30,47 @@ export default function App() {
         burnt.some((item) => item.id === component.id) ? { ...component, blown: true } : component),
     }));
   }, [components, result]);
+
+  const resultRef = useRef(result);
+  resultRef.current = result;
+  const lastHeatRef = useRef(Date.now());
+  const [, setStopwatchTick] = useState(0);
+  const stopwatchRunning = components.some((component) => component.kind === 'stopwatch' && component.running);
+  const heating = components.some((component) =>
+    component.kind === 'calorimeter' && Math.abs(result.readings[component.id]?.current ?? 0) > 1e-4,
+  );
+
+  useEffect(() => {
+    if (!stopwatchRunning) return;
+    const timer = setInterval(() => setStopwatchTick((tick) => tick + 1), 100);
+    return () => clearInterval(timer);
+  }, [stopwatchRunning]);
+
+  useEffect(() => {
+    if (!heating) {
+      lastHeatRef.current = Date.now();
+      return;
+    }
+    lastHeatRef.current = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const delta = Math.min(0.6, (now - lastHeatRef.current) / 1000);
+      lastHeatRef.current = now;
+      const latest = resultRef.current;
+      setExperiment((current) => ({
+        ...current,
+        components: current.components.map((component) => {
+          if (component.kind !== 'calorimeter') return component;
+          const currentValue = Math.abs(latest.readings[component.id]?.current ?? 0);
+          if (currentValue < 1e-5) return component;
+          const heat = currentValue * currentValue * (component.resistance ?? 5) * delta;
+          const temperature = Math.min(100, (component.temperature ?? 20) + heat / 4.2);
+          return { ...component, temperature };
+        }),
+      }));
+    }, 200);
+    return () => clearInterval(timer);
+  }, [heating]);
 
   const selectComponent = (id: string) => {
     setSelectedId(id);
@@ -159,7 +200,18 @@ export default function App() {
           onDeleteWire={removeWire}
           onToggle={(id) => {
             const component = components.find((item) => item.id === id);
-            if (component) updateComponent(id, { closed: component.closed === false });
+            if (!component) return;
+            if (component.kind === 'switch') {
+              updateComponent(id, { closed: component.closed === false });
+            } else if (component.kind === 'stopwatch') {
+              if (component.running) {
+                const elapsed = (component.elapsed ?? 0)
+                  + (Date.now() - (component.startedAt ?? Date.now())) / 1000;
+                updateComponent(id, { running: false, elapsed, startedAt: undefined });
+              } else {
+                updateComponent(id, { running: true, startedAt: Date.now() });
+              }
+            }
           }}
         />
         <Inspector

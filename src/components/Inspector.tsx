@@ -136,6 +136,37 @@ export default function Inspector({
             {selectedComponent.kind === 'bell' && (
               <div className="device-note">通电后电磁铁吸动小锤，反复敲击铃碗发出声音。</div>
             )}
+            {selectedComponent.kind === 'pencilLead' && (
+              <RangeControl label="接入电阻" value={Math.round(selectedComponent.resistance ?? 10)} min={2} max={40} step={1} unit="Ω"
+                onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
+            )}
+            {selectedComponent.kind === 'calorimeter' && (
+              <>
+                <RangeControl label="发热电阻" value={Math.round(selectedComponent.resistance ?? 5)} min={1} max={20} step={1} unit="Ω"
+                  onChange={(resistance) => onUpdate(selectedComponent.id, { resistance })} />
+                <div className="device-note">
+                  当前液体温度：{(selectedComponent.temperature ?? 20).toFixed(1)} °C。依据焦耳定律 Q = I²Rt，通电时间越长温度越高。
+                </div>
+                <button type="button" className="button secondary fuse-reset"
+                  onClick={() => onUpdate(selectedComponent.id, { temperature: 20 })}>温度归零</button>
+              </>
+            )}
+            {selectedComponent.kind === 'stopwatch' && (
+              <div className="stopwatch-control">
+                <button type="button" className={`button ${selectedComponent.running ? 'secondary' : 'primary'}`}
+                  onClick={() => {
+                    if (selectedComponent.running) {
+                      const elapsed = (selectedComponent.elapsed ?? 0)
+                        + (Date.now() - (selectedComponent.startedAt ?? Date.now())) / 1000;
+                      onUpdate(selectedComponent.id, { running: false, elapsed, startedAt: undefined });
+                    } else {
+                      onUpdate(selectedComponent.id, { running: true, startedAt: Date.now() });
+                    }
+                  }}>{selectedComponent.running ? '暂停计时' : '开始计时'}</button>
+                <button type="button" className="button secondary"
+                  onClick={() => onUpdate(selectedComponent.id, { running: false, elapsed: 0, startedAt: undefined })}>归零</button>
+              </div>
+            )}
             {(selectedComponent.kind === 'ammeter' || selectedComponent.kind === 'voltmeter') && (
               <div className="meter-range-control">
                 <span>电表量程</span>

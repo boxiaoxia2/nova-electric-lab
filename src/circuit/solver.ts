@@ -159,6 +159,12 @@ function buildBranches(
       case 'bell':
         addResistor(component, 'left', 'right', 25);
         break;
+      case 'pencilLead':
+        addResistor(component, 'left', 'right', component.resistance ?? 10);
+        break;
+      case 'calorimeter':
+        addResistor(component, 'left', 'right', component.resistance ?? 5);
+        break;
       case 'rheostat': {
         const maximum = component.maxResistance ?? 20;
         const position = Math.min(1, Math.max(0, component.position ?? 0.5));

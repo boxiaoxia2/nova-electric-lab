@@ -138,6 +138,27 @@ export const CATALOG: Record<ComponentKind, CatalogEntry> = {
       { id: 'right', label: '接线柱 B', x: 96, y: 146, polarity: 'positive' },
     ],
   },
+  pencilLead: {
+    kind: 'pencilLead', name: '铅笔芯导体', shortName: '铅笔芯', category: '基础器材', width: 220, height: 100,
+    description: '用铅笔芯做导体，可调节接入长度',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 44, y: 76, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 176, y: 76, polarity: 'positive' },
+    ],
+  },
+  calorimeter: {
+    kind: 'calorimeter', name: '焦耳定律装置', shortName: '电阻烧瓶', category: '基础器材', width: 180, height: 232,
+    description: '通电电阻丝发热，观察液体温度变化',
+    terminals: [
+      { id: 'left', label: '接线柱 A', x: 48, y: 206, polarity: 'negative' },
+      { id: 'right', label: '接线柱 B', x: 132, y: 206, polarity: 'positive' },
+    ],
+  },
+  stopwatch: {
+    kind: 'stopwatch', name: '秒表计时器', shortName: '秒表', category: '测量仪表', width: 140, height: 172,
+    description: '点击表盘或使用属性面板开始计时',
+    terminals: [],
+  },
 };
 
 export const CATALOG_LIST = Object.values(CATALOG);
@@ -166,6 +187,15 @@ export function createComponent(kind: ComponentKind, x: number, y: number, id?: 
   if (kind === 'powerSupply') base.voltage = 6;
   if (kind === 'fuse') base.rating = 1;
   if (kind === 'resistanceBox') base.resistance = 100;
+  if (kind === 'pencilLead') base.resistance = 10;
+  if (kind === 'calorimeter') {
+    base.resistance = 5;
+    base.temperature = 20;
+  }
+  if (kind === 'stopwatch') {
+    base.running = false;
+    base.elapsed = 0;
+  }
   return base;
 }
 

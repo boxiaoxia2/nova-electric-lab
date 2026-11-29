@@ -124,7 +124,7 @@ export default function Bench({
     const drag = dragRef.current;
     if (drag && drag.pointerId === event.pointerId) {
       const component = components.find((item) => item.id === drag.id);
-      if (!drag.moved && component?.kind === 'switch') onToggle(component.id);
+      if (!drag.moved && (component?.kind === 'switch' || component?.kind === 'stopwatch')) onToggle(component.id);
       dragRef.current = null;
     }
     if (pendingWire && wirePointerRef.current === event.pointerId) {

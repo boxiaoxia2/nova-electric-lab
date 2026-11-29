@@ -149,4 +149,22 @@ describe('直流电路求解器', () => {
     ]));
     expect(result.readings.m.current).toBeCloseTo(0.2, 4);
   });
+
+  it('铅笔芯与焦耳定律装置按电阻参与计算', () => {
+    const battery = createComponent('battery', 0, 0, 'b');
+    battery.voltage = 3;
+    const lead = createComponent('pencilLead', 0, 0, 'p');
+    lead.resistance = 10;
+    const leadResult = solveCircuit(state([battery, lead], [
+      [ref('b', 'positive'), ref('p', 'left')], [ref('p', 'right'), ref('b', 'negative')],
+    ]));
+    expect(leadResult.readings.p.current).toBeCloseTo(0.3, 4);
+
+    const flask = createComponent('calorimeter', 0, 0, 'c');
+    flask.resistance = 5;
+    const flaskResult = solveCircuit(state([battery, flask], [
+      [ref('b', 'positive'), ref('c', 'left')], [ref('c', 'right'), ref('b', 'negative')],
+    ]));
+    expect(flaskResult.readings.c.power).toBeCloseTo(1.8, 4);
+  });
 });

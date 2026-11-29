@@ -11,6 +11,19 @@ interface GraphicProps {
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
+function stopwatchSeconds(component: CircuitComponent) {
+  const base = component.elapsed ?? 0;
+  if (!component.running) return base;
+  return base + (Date.now() - (component.startedAt ?? Date.now())) / 1000;
+}
+
+function formatStopwatch(component: CircuitComponent) {
+  const seconds = stopwatchSeconds(component);
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${rest.toFixed(1).padStart(4, '0')}`;
+}
+
 function EquipmentBase({ width, y, id }: { width: number; y: number; id: string }) {
   return (
     <g>
@@ -429,6 +442,95 @@ export function InstrumentGraphic({ component, reading, preview = false }: Graph
         );
       })()}
 
+      {kind === 'pencilLead' && (
+        <g filter={`url(#${id}-shadow)`}>
+          <ellipse cx="110" cy="94" rx="99" ry="6" fill="#1b2940" opacity=".15" />
+          <rect x="8" y="16" width="204" height="72" rx="6" fill={`url(#${id}-wood)`} />
+          <path d="M8 40h204M8 64h204" stroke="#8a5528" strokeOpacity=".3" strokeWidth="1" />
+          <rect x="16" y="22" width="188" height="60" rx="5" fill="none" stroke="#efd0a6" strokeOpacity=".28" />
+          <text x="110" y="34" textAnchor="middle" fill="#6b3f1b" fontSize="10" fontWeight="750" letterSpacing="2">铅笔芯</text>
+          <rect x="56" y="69" width="110" height="14" rx="7" fill="#4b4f57" stroke="#2f333a" />
+          <path d="M64 72h94" stroke="#8d939d" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round" />
+          <rect x="36" y="66" width="26" height="20" rx="5" fill={`url(#${id}-metal)`} stroke="#79849a" />
+          <rect x="160" y="66" width="26" height="20" rx="5" fill={`url(#${id}-metal)`} stroke="#79849a" />
+          <circle cx="44" cy="76" r="9" fill={`url(#${id}-metal)`} stroke="#8d5527" />
+          <circle cx="44" cy="76" r="5.5" fill="#c33f4f" />
+          <circle cx="176" cy="76" r="9" fill={`url(#${id}-metal)`} stroke="#8d5527" />
+          <circle cx="176" cy="76" r="5.5" fill="#c33f4f" />
+          <text x="110" y="98" textAnchor="middle" fill="#7a4a20" fontSize="7.5" fontWeight="650">石墨导体 · {component.resistance ?? 10} Ω</text>
+        </g>
+      )}
+
+      {kind === 'calorimeter' && (() => {
+        const temperature = component.temperature ?? 20;
+        const heat = clamp((temperature - 20) / 80);
+        const liquid = `hsl(${Math.round(205 - heat * 180)} 72% ${Math.round(60 + heat * 6)}%)`;
+        const mercuryRatio = clamp((temperature - 20) / 80);
+        const mercuryTop = 142 - 62 * mercuryRatio;
+        return (
+          <g>
+            <ellipse cx="90" cy="226" rx="70" ry="6" fill="#1b2940" opacity=".15" />
+            <path d="M78 58h24v44a48 48 0 1 1-24 0z" fill={`url(#${id}-glass)`} stroke="#9fb0b4" strokeWidth="1.2" />
+            <ellipse cx="90" cy="146" rx="42" ry="42" fill={liquid} opacity=".78" />
+            <ellipse cx="90" cy="112" rx="34" ry="7" fill={liquid} opacity=".9" />
+            <path d="M74 146l8-8 8 16 8-16 8 16 8-8" fill="none" stroke="#b9855a" strokeWidth="2.2" strokeLinecap="round" />
+            <rect x="72" y="48" width="36" height="14" rx="5" fill="#b08a4c" stroke="#8a6a35" />
+            <rect x="76" y="44" width="10" height="6" rx="2" fill="#8a6a35" />
+            <rect x="120" y="66" width="9" height="82" rx="4.5" fill="#f2f5f8" stroke="#a3aebb" />
+            <rect x="122" y={mercuryTop} width="5" height={142 - mercuryTop} rx="2.5" fill="#e0505f" />
+            <circle cx="124.5" cy="151" r="6" fill="#e0505f" />
+            <text x="124.5" y="62" textAnchor="middle" fill="#71809a" fontSize="5.5" fontWeight="700">°C</text>
+            {heat > 0.15 && (
+              <g fill="#ffffff" opacity={Math.min(1, heat + 0.2)}>
+                {[0, 1, 2].map((bubble) => (
+                  <circle key={bubble} className="calorimeter-bubble" cx={78 + bubble * 13} cy={150 - bubble * 10} r={2.4 + bubble * 0.8} style={{ animationDelay: `${bubble * 0.35}s` }} />
+                ))}
+              </g>
+            )}
+            {temperature > 60 && (
+              <g stroke="#cfd8de" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".85">
+                <path d="M60 40q-5-8 0-14t0-14" className="steam" />
+                <path d="M90 34q-5-8 0-14t0-14" className="steam" style={{ animationDelay: '.5s' }} />
+                <path d="M120 40q-5-8 0-14t0-14" className="steam" style={{ animationDelay: '1s' }} />
+              </g>
+            )}
+            <EquipmentBase width={180} y={190} id={id} />
+            <text x="90" y="212" textAnchor="middle" fill="#dbe4f1" fontSize="8" fontWeight="700" letterSpacing=".6">{temperature.toFixed(1)} °C</text>
+          </g>
+        );
+      })()}
+
+      {kind === 'stopwatch' && (() => {
+        const seconds = stopwatchSeconds(component);
+        const handAngle = (seconds % 60) * 6;
+        return (
+          <g filter={`url(#${id}-shadow)`}>
+            <path d="M70 8v14" stroke="#9aa5b5" strokeWidth="3" strokeLinecap="round" />
+            <rect x="63" y="20" width="14" height="11" rx="3" fill={`url(#${id}-metal)`} stroke="#8a95a6" />
+            <circle cx="70" cy="92" r="51" fill={`url(#${id}-metal)`} stroke="#7f8b9c" />
+            <circle cx="70" cy="92" r="44" fill="#e7ebf1" stroke="#c4ccd8" />
+            <circle cx="70" cy="92" r="40" fill={`url(#${id}-face)`} stroke="#c9d1dd" />
+            {Array.from({ length: 60 }, (_, i) => {
+              const angle = (i * 6) * Math.PI / 180;
+              const major = i % 5 === 0;
+              const inner = major ? 32 : 35;
+              return <line key={i} x1={70 + Math.sin(angle) * inner} y1={92 - Math.cos(angle) * inner}
+                x2={70 + Math.sin(angle) * 38} y2={92 - Math.cos(angle) * 38}
+                stroke={major ? '#4a5568' : '#9aa5b6'} strokeWidth={major ? 1.4 : .7} />;
+            })}
+            {[['12', 70, 64], ['3', 100, 95], ['6', 70, 126], ['9', 40, 95]].map(([label, x, y]) => (
+              <text key={label} x={Number(x)} y={Number(y)} textAnchor="middle" fill="#55617a" fontSize="7" fontWeight="600">{label}</text>
+            ))}
+            <g transform={`rotate(${handAngle} 70 92)`}>
+              <line x1="70" y1="92" x2="70" y2="60" stroke="#d94655" strokeWidth="2" strokeLinecap="round" />
+            </g>
+            <circle cx="70" cy="92" r="4.5" fill={`url(#${id}-metal)`} stroke="#6f7a8b" />
+            <text x="70" y="112" textAnchor="middle" fill="#8c97a8" fontSize="5.5" fontWeight="700" letterSpacing=".8">NOVA</text>
+            <text x="70" y="156" textAnchor="middle" fill="#5c6a80" fontSize="9" fontWeight="700" fontVariant="tabular-nums">{formatStopwatch(component)}</text>
+          </g>
+        );
+      })()}
+
       {(kind === 'ammeter' || kind === 'voltmeter') && <MeterDial component={component} reading={reading} id={id} />}
 
       {terminals.map((terminal) => (
@@ -468,6 +570,9 @@ function instrumentDetail(component: CircuitComponent, reading?: ComponentReadin
       ? `${(Math.abs(reading?.current ?? 0) * 1000).toFixed(0)} mA` : '未导通';
     case 'motor': return Math.abs(reading?.current ?? 0) > 0.001 ? '转动中' : '停止';
     case 'bell': return Math.abs(reading?.current ?? 0) > 0.002 ? '发声' : '静音';
+    case 'pencilLead': return `${component.resistance ?? 10} Ω`;
+    case 'calorimeter': return `${(component.temperature ?? 20).toFixed(1)} °C`;
+    case 'stopwatch': return formatStopwatch(component);
   }
 }
 
