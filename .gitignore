@@ -1,0 +1,6 @@
+node_modules
+dist
+.gh-login.log
+.DS_Store
+*.local
+.vite
